@@ -1,24 +1,48 @@
 package com.example.pr19_23101_fi;
 
 import android.os.Bundle;
-
-import androidx.activity.EdgeToEdge;
+import android.widget.Button;
+import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.graphics.Insets;
-import androidx.core.view.ViewCompat;
-import androidx.core.view.WindowInsetsCompat;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+import java.util.Locale;
 
-public class MainActivity extends AppCompatActivity {
+public class MainActivity extends AppCompatActivity implements InputDialogFragment.OnDataSentListener {
+    private TextView tvResult;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
-            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
-            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
-            return insets;
-        });
+
+        tvResult = findViewById(R.id.tvResult);
+        showCurrentDateTime();
+
+        Button btnDate = findViewById(R.id.btnDate);
+        Button btnTime = findViewById(R.id.btnTime);
+        Button btnInput = findViewById(R.id.btnInput);
+
+        btnDate.setOnClickListener(v ->
+                new DatePickerFragment().show(getSupportFragmentManager(), "datePicker"));
+        btnTime.setOnClickListener(v ->
+                new TimePickerFragment().show(getSupportFragmentManager(), "timePicker"));
+        btnInput.setOnClickListener(v ->
+                new InputDialogFragment().show(getSupportFragmentManager(), "inputDialog"));
+    }
+
+    private void showCurrentDateTime() {
+        Calendar calendar = Calendar.getInstance();
+        SimpleDateFormat sdf = new SimpleDateFormat("dd.MM.yyyy HH:mm:ss", Locale.getDefault());
+        tvResult.setText(sdf.format(calendar.getTime()));
+    }
+
+    public void updateTextView(String newText) {
+        tvResult.setText(newText);
+    }
+
+    @Override
+    public void onDataSent(String data) {
+        tvResult.setText("Получено из диалога: " + data);
     }
 }
